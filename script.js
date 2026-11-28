@@ -30,16 +30,14 @@ let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
 let currentFilter = 'all';
 
 function addTransaction(e) {
-    e.preventDefault()
+    e.preventDefault();
     const type = $('input[name="transaction-type"]:checked').value;
-    console.log(type)
-
     const category = $('#category').value;
 
     const transaction = {
         id: Math.floor(Math.random() * 100000000),
-        text: text.value,
-        amount: amount.value,
+        text: text.value.trim(),
+        amount: Number(amount.value),
         type: type,
         category: category,
         date: new Date().toLocaleDateString()
@@ -66,14 +64,10 @@ function updateLocalStorage() {
 
 // Calculate Totals
 function updateValues() {
-    const balanceText = balance.innerText;
-    let currentBal = parseFloat(balanceText);
-
-    let total = 0;
     let inc = 0;
     let exp = 0;
 
-       for (const transaction of transactions) {
+    for (const transaction of transactions) {
         const amt = Number(transaction.amount);
 
         if (transaction.type === 'income') {
@@ -83,7 +77,8 @@ function updateValues() {
         }
     }
 
-    balance.innerText = `$${(inc - exp).toFixed(2)}`;
+    const net = inc - exp;
+    balance.innerText = `${net < 0 ? '-' : ''}$${Math.abs(net).toFixed(2)}`;
     income.innerText = `$${inc.toFixed(2)}`;
     expense.innerText = `$${exp.toFixed(2)}`;
 }
@@ -95,9 +90,9 @@ function renderTransactions() {
     let filtered = transactions;
 
     // Filter Search
-    const query = searchInput.value;
+    const query = searchInput.value.trim().toLowerCase();
     if (query) {
-        filtered = filtered.filter(t => t.text.includes(query));
+        filtered = filtered.filter(t => t.text.toLowerCase().includes(query));
     }
 
     if (currentFilter !== 'all') {
@@ -118,7 +113,7 @@ function renderTransactions() {
                 <span>${transaction.date}</span>
             </div>
             <div class="item-amount ${itemClass}">
-                ${sign}$${Math.abs(transaction.amount)}
+                ${sign}$${Math.abs(Number(transaction.amount)).toFixed(2)}
             </div>
             <button class="delete-btn" onclick="removeTransaction('${transaction.id}')">
                 🗑️
@@ -134,7 +129,7 @@ function init() {
     updateValues();
 }
 
-form.addEventListener('submit', addTransaction, modal.classList.remove('active'));
+form.addEventListener('submit', addTransaction);
 openModalBtn.addEventListener('click', () => modal.classList.add('active'));
 closeModalBtn.addEventListener('click', () => modal.classList.remove('active'));
 
