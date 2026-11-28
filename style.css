@@ -36,7 +36,7 @@ body {
 
 /* Header */
 header {
-    margin-bottom: 2rem; /* Reduced from 3rem */
+    margin-bottom: 3rem; /* Reduced from 3rem */
     border-bottom: 1px solid var(--border);
     padding-bottom: 1.5rem;
 }
@@ -50,7 +50,6 @@ header {
 
 .logo-icon {
     font-size: 1rem;
-    filter: grayscale(1);
 }
 
 .logo h1 {
@@ -105,8 +104,7 @@ header {
 }
 
 /* BUG #18: Stat Inversion (Inverted colors) */
-.income h3 { color: var(--text-secondary); }
-.expense h3 { color: var(--text-primary); }
+
 
 /* Controls */
 .controls {
@@ -142,7 +140,6 @@ header {
     font-size: 0.8rem;
     transition: opacity 0.2s;
     /* BUG #13: Click through button */
-    pointer-events: none;
 }
 
 .btn-add:hover {
@@ -199,7 +196,7 @@ header {
     display: flex;
     flex-direction: column;
     /* BUG #3: Overflow hidden hides items */
-    overflow: hidden; 
+    overflow-y: auto;
     padding-right: 5px;
 }
 
@@ -222,7 +219,6 @@ header {
 
 .item-icon {
     font-size: 1.25rem;
-    filter: grayscale(1);
     opacity: 0.7;
 }
 
@@ -273,7 +269,6 @@ header {
     visibility: hidden;
     transition: opacity 0.2s;
     /* BUG #10: Z-index too low */
-    z-index: 1;
 }
 
 .modal-overlay.active {
@@ -288,7 +283,6 @@ header {
     max-width: 400px;
     padding: 2.5rem;
     /* BUG #2: Overriding visibility logic */
-    display: none;
 }
 
 .modal-header {
@@ -336,7 +330,7 @@ header {
 
 /* BUG #16: Invisible Dropdown Options */
 .form-group select option {
-    background: #0f172a;
+    background: #ffffff;
     color: #0f172a;
 }
 

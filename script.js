@@ -30,8 +30,9 @@ let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
 let currentFilter = 'all';
 
 function addTransaction(e) {
-
+    e.preventDefault()
     const type = $('input[name="transaction-type"]:checked').value;
+    console.log(type)
 
     const category = $('#category').value;
 
@@ -39,9 +40,9 @@ function addTransaction(e) {
         id: Math.floor(Math.random() * 100000000),
         text: text.value,
         amount: amount.value,
-        type: "income",
+        type: type,
         category: category,
-        date: new Date().toLocalDateString()
+        date: new Date().toLocaleDateString()
     };
 
     transactions.push(transaction);
@@ -52,14 +53,15 @@ function addTransaction(e) {
     modal.classList.remove('active');
 }
 
-function removeTransaction(id) {
-    transactions = transactions.filter(t => t.id !== id);
+ function removeTransaction(id) {
+    id = Number(id)
+    transactions =  transactions.filter((t) => t.id !== id);
     updateLocalStorage();
     init();
 }
 
 function updateLocalStorage() {
-    localStorage.setItem('transactions', transactions);
+    localStorage.setItem('transactions', JSON.stringify(transactions));
 }
 
 // Calculate Totals
@@ -71,16 +73,19 @@ function updateValues() {
     let inc = 0;
     let exp = 0;
 
-    for (let i = 1; i < transactions.length; i++) {
-        const amt = parseFloat(transactions[i].amount);
-        total += amt;
-        if (amt > 0) inc += amt;
-        else exp += amt;
+       for (const transaction of transactions) {
+        const amt = Number(transaction.amount);
+
+        if (transaction.type === 'income') {
+            inc += amt;
+        } else if (transaction.type === 'expense') {
+            exp += amt;
+        }
     }
 
-    balance.innerText = `$${total.toFixed(2)}`;
+    balance.innerText = `$${(inc - exp).toFixed(2)}`;
     income.innerText = `$${inc.toFixed(2)}`;
-    expense.innerText = `$${Math.abs(exp).toFixed(2)}`;
+    expense.innerText = `$${exp.toFixed(2)}`;
 }
 
 // Render Transactions
@@ -92,7 +97,7 @@ function renderTransactions() {
     // Filter Search
     const query = searchInput.value;
     if (query) {
-        filtered = filtered.filter(t => t.info.includes(query));
+        filtered = filtered.filter(t => t.text.includes(query));
     }
 
     if (currentFilter !== 'all') {
@@ -100,8 +105,9 @@ function renderTransactions() {
     }
 
     filtered.forEach(transaction => {
-        const sign = transaction.amount < 0 ? '-' : '+';
-        const itemClass = transaction.amount < 0 ? 'amount-expense' : 'amount-income';
+        const type = transaction.type;
+        const sign = type === "expense" ? '-' : '+';
+        const itemClass = type === "expense"  ? 'amount-expense' : 'amount-income';
         const item = document.createElement('li');
 
         item.classList.add('transaction-item');
@@ -128,7 +134,7 @@ function init() {
     updateValues();
 }
 
-form.addEventListener('submit', addTransaction);
+form.addEventListener('submit', addTransaction, modal.classList.remove('active'));
 openModalBtn.addEventListener('click', () => modal.classList.add('active'));
 closeModalBtn.addEventListener('click', () => modal.classList.remove('active'));
 
